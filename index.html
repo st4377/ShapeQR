@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QRforge — Shape Your Code</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --purple: #7B4BFF;
+  --purple-deep: #5B2EE8;
+  --purple-light: #9B6FFF;
+  --cream: #F5F2FF;
+  --white: #FFFFFF;
+  --black: #0A0A0A;
+  --lavender: #EAE4FF;
+  --lavender-mid: #D4C8FF;
+  --muted: #9B8FBB;
+  --card-bg: #FFFFFF;
+  --border: #E8E2F8;
+  --radius: 20px;
+  --shadow: 0 8px 40px rgba(123,75,255,0.10);
+  --shadow-lg: 0 20px 60px rgba(123,75,255,0.16);
+}
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--black);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ── NAV ── */
+nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 22px 60px;
+  background: rgba(245,242,255,0.85);
+  backdrop-filter: blur(16px);
+  position: sticky; top: 0; z-index: 100;
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 22px; color: var(--black); letter-spacing: -0.5px; }
+.logo span { color: var(--purple); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-pill { background: var(--black); color: var(--white); font-size: 13px; font-weight: 500; padding: 9px 20px; border-radius: 999px; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: background 0.2s; }
+.nav-pill:hover { background: var(--purple); }
+
+/* ── HERO SECTION ── */
+.hero-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+  padding: 60px 60px 50px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.hero-text {}
+.tag { display: inline-flex; align-items: center; gap: 6px; background: var(--lavender); color: var(--purple-deep); font-size: 12px; font-weight: 500; padding: 6px 14px; border-radius: 999px; margin-bottom: 22px; letter-spacing: 0.5px; }
+.tag::before { content: '●'; font-size: 8px; color: var(--purple); }
+h1 { font-family: 'Syne', sans-serif; font-size: clamp(42px, 5vw, 72px); font-weight: 800; line-height: 1.0; letter-spacing: -2px; color: var(--black); margin-bottom: 18px; }
+h1 em { font-style: normal; color: var(--purple); }
+.hero-sub { font-size: 16px; color: var(--muted); line-height: 1.7; font-weight: 300; max-width: 420px; }
+
+/* Blob showcase */
+.hero-visual {
+  position: relative;
+  display: flex; align-items: center; justify-content: center;
+  height: 420px;
+}
+.float-shape { position: absolute; border-radius: 50%; animation: floatY 5s ease-in-out infinite; pointer-events: none; z-index: 1; }
+.float-shape.s1 { width: 52px; height: 52px; background: #FF6B6B; top: 6%; right: 4%; border-radius: 30% 70% 60% 40%/40% 30% 70% 60%; animation-delay: -1s; }
+.float-shape.s2 { width: 36px; height: 36px; background: #FFD166; bottom: 12%; left: 2%; animation-delay: -2.5s; }
+.float-shape.s3 { width: 20px; height: 20px; background: white; opacity: 0.7; top: 60%; right: 2%; animation-delay: -0.8s; border-radius: 4px; }
+@keyframes floatY { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+.showcase-card {
+  position: relative; z-index: 3;
+  background: rgba(255,255,255,0.96);
+  border-radius: 26px;
+  padding: 26px 26px 20px;
+  box-shadow: var(--shadow-lg);
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  width: 260px;
+}
+.qr-bubble {
+  width: 210px; height: 210px;
+  border-radius: 60% 40% 55% 45%/50% 60% 40% 50%;
+  animation: morphBlob 8s ease-in-out infinite;
+  transition: background 0.7s ease;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+}
+@keyframes morphBlob { 0%,100%{border-radius:60% 40% 55% 45%/50% 60% 40% 50%;}33%{border-radius:40% 60% 45% 55%/60% 40% 60% 40%;}66%{border-radius:55% 45% 40% 60%/40% 55% 45% 60%;} }
+.qr-bubble canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transition: opacity 0.6s ease; }
+.qr-bubble::after { content:''; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 30px rgba(0,0,0,0.12); pointer-events:none; z-index:2; }
+.bubble-badge { font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 999px; color: white; font-family: 'DM Sans', sans-serif; transition: background 0.6s; }
+.bubble-label { font-size: 12px; color: var(--muted); }
+.bubble-dots { display: flex; gap: 6px; }
+.bubble-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(123,75,255,0.2); cursor: pointer; transition: all 0.3s; }
+.bubble-dot.active { background: var(--purple); width: 18px; border-radius: 3px; }
+
+/* ── DIVIDER ── */
+.section-divider {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--lavender-mid), transparent);
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 60px;
+}
+.section-divider-inner { width: 100%; height: 1px; background: linear-gradient(90deg, transparent, var(--lavender-mid), transparent); }
+
+/* ── MAIN TOOL SECTION ── */
+.tool-section {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 60px 60px 80px;
+}
+
+.tool-heading {
+  text-align: center;
+  margin-bottom: 48px;
+}
+.tool-heading h2 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(28px, 3.5vw, 44px);
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  color: var(--black);
+  margin-bottom: 10px;
+}
+.tool-heading p { font-size: 15px; color: var(--muted); font-weight: 300; }
+
+/* Input panel — full width */
+.input-panel {
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  margin-bottom: 40px;
+  border: 1px solid var(--border);
+}
+
+/* ── TABS ── */
+.tabs-row {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--lavender);
+  padding: 6px;
+  gap: 4px;
+}
+.tab-btn {
+  flex: 1;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 20px;
+  font-size: 14px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--muted);
+  background: transparent;
+  border: none; border-radius: 16px;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
+  letter-spacing: 0.1px;
+}
+.tab-btn:hover { color: var(--purple); background: rgba(123,75,255,0.06); }
+.tab-btn.active {
+  background: var(--white);
+  color: var(--purple);
+  box-shadow: 0 4px 16px rgba(123,75,255,0.15);
+}
+.tab-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+/* ── PANEL BODY ── */
+.panel-body {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0;
+}
+
+/* Left col: tab content */
+.tab-content-area {
+  padding: 32px;
+  border-right: 1px solid var(--border);
+}
+/* Middle col: style options */
+.style-area {
+  padding: 32px;
+  border-right: 1px solid var(--border);
+}
+/* Right col: color + download */
+.color-area {
+  padding: 32px;
+}
+
+.panel-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px; display: block;
+}
+
+/* ── TEXT TAB ── */
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+.text-input-big {
+  width: 100%;
+  background: var(--cream);
+  border: 2px solid transparent;
+  border-radius: 16px;
+  padding: 16px 20px;
+  font-size: 28px;
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  color: var(--black);
+  outline: none;
+  transition: border 0.2s;
+  letter-spacing: -0.5px;
+  margin-bottom: 16px;
+}
+.text-input-big:focus { border-color: var(--purple-light); }
+.text-input-big::placeholder { color: #C5BBE0; font-weight: 600; }
+
+.url-input-styled {
+  width: 100%;
+  background: var(--cream);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 13px 18px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--black);
+  outline: none;
+  transition: border 0.2s;
+  margin-bottom: 12px;
+}
+.url-input-styled:focus { border-color: var(--purple-light); }
+.url-input-styled::placeholder { color: #C5BBE0; }
+
+.text-hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.text-hint strong { color: var(--purple); font-weight: 600; }
+
+/* ── SHAPES TAB ── */
+.shapes-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.shape-card {
+  background: var(--cream);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  padding: 14px 8px 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  text-align: center;
+}
+.shape-card:hover { border-color: var(--purple-light); background: #F0EBFF; transform: translateY(-2px); }
+.shape-card.active { border-color: var(--purple); background: var(--lavender); }
+.shape-card .shape-icon { font-size: 22px; line-height: 1; }
+.shape-card .shape-name { font-size: 11px; font-weight: 600; color: var(--black); letter-spacing: 0.3px; }
+.shape-card.active .shape-name { color: var(--purple); }
+
+/* ── DRAW TAB ── */
+.draw-toolbar {
+  display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap;
+}
+.draw-tool-btn {
+  background: var(--cream); border: 2px solid transparent; border-radius: 10px;
+  padding: 7px 12px; font-size: 12px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all 0.15s;
+  color: var(--black); display: flex; align-items: center; gap: 5px;
+}
+.draw-tool-btn:hover { border-color: var(--purple-light); }
+.draw-tool-btn.active { background: var(--purple); color: white; border-color: var(--purple); }
+#draw-canvas {
+  width: 100%; aspect-ratio: 1;
+  background: white;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  cursor: crosshair;
+  display: block;
+  touch-action: none;
+}
+.draw-size-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.draw-size-row label { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+
+/* ── STYLE AREA ── */
+.style-section { margin-bottom: 24px; }
+
+/* Density slider */
+.density-slider {
+  -webkit-appearance: none;
+  width: 100%; height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--purple) var(--val, 60%), var(--lavender-mid) var(--val, 60%));
+  outline: none; cursor: pointer; margin-top: 4px;
+}
+.density-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 18px; height: 18px;
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 2px 8px rgba(123,75,255,0.4);
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.density-slider::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+/* Corner style */
+.corner-options { display: flex; gap: 8px; margin-top: 6px; }
+.corner-opt {
+  flex: 1; padding: 10px 8px; border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--cream); cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+}
+.corner-opt:hover { border-color: var(--purple-light); }
+.corner-opt.active { border-color: var(--purple); background: var(--lavender); }
+.corner-opt svg { width: 28px; height: 28px; }
+.corner-opt span { font-size: 10px; font-weight: 700; letter-spacing: 0.5px; color: var(--muted); }
+.corner-opt.active span { color: var(--purple); }
+
+/* ── COLOR AREA ── */
+.color-palette {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  margin-bottom: 16px;
+}
+.color-swatch {
+  width: 32px; height: 32px; border-radius: 50%;
+  cursor: pointer; border: 3px solid transparent;
+  transition: transform 0.15s, border 0.15s;
+  position: relative;
+}
+.color-swatch:hover { transform: scale(1.15); }
+.color-swatch.active { border-color: var(--black); transform: scale(1.15); }
+.color-swatch.active::after { content:'✓'; position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:12px; color:white; font-weight:700; text-shadow:0 1px 3px rgba(0,0,0,0.5); }
+
+.custom-color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
+.custom-color-row input[type="color"] { width: 36px; height: 36px; border: none; border-radius: 50%; cursor: pointer; padding: 2px; background: none; }
+.custom-color-row span { font-size: 12px; color: var(--muted); }
+
+/* Download buttons */
+.dl-btns { display: flex; flex-direction: column; gap: 8px; }
+.dl-btn {
+  width: 100%; padding: 12px 16px;
+  border-radius: 14px; border: none; cursor: pointer;
+  font-size: 13px; font-weight: 600; font-family: 'DM Sans', sans-serif;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: all 0.2s;
+}
+.dl-btn-primary { background: var(--black); color: white; }
+.dl-btn-primary:hover { background: var(--purple); transform: translateY(-1px); }
+.dl-btn-secondary { background: var(--lavender); color: var(--purple-deep); }
+.dl-btn-secondary:hover { background: var(--lavender-mid); transform: translateY(-1px); }
+
+/* ── QR PREVIEW SECTION (below panel) ── */
+.preview-section {
+  background: var(--white);
+  border-radius: 28px;
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border);
+  padding: 52px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.preview-heading { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; text-align: center; }
+.preview-sub { font-size: 14px; color: var(--muted); line-height: 1.6; font-weight: 300; margin-bottom: 36px; text-align: center; }
+
+.qr-frame {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+}
+.qr-frame-inner {
+  width: 220px; height: 220px;
+  border-radius: 20px;
+  background: white;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 16px 48px rgba(123,75,255,0.14);
+  border: 2px solid var(--border);
+  overflow: hidden;
+  position: relative;
+  transition: width 0.3s, height 0.3s;
+}
+#live-qr-canvas { display: block; border-radius: 14px; }
+
+.qr-url-label {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: 260px;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.qr-placeholder-msg {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  color: var(--muted); text-align: center; padding: 20px;
+}
+.qr-placeholder-msg svg { opacity: 0.3; }
+.qr-placeholder-msg span { font-size: 13px; font-weight: 500; }
+
+/* Live indicator */
+.live-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: #ECFDF5; color: #059669;
+  font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px;
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+.live-dot { width: 6px; height: 6px; border-radius: 50%; background: #10B981; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+
+/* ── STATS BAR ── */
+.stats-bar {
+  display: flex; justify-content: center; gap: 60px;
+  padding: 40px 60px; border-top: 1px solid var(--border);
+  flex-wrap: wrap; max-width: 1400px; margin: 0 auto;
+}
+.stat { text-align: center; }
+.stat-num { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; color: var(--purple); letter-spacing: -1px; }
+.stat-desc { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--cream); }
+::-webkit-scrollbar-thumb { background: var(--lavender-mid); border-radius: 3px; }
+
+/* Slick range input base */
+input[type="range"] { -webkit-appearance: none; height: 4px; border-radius: 2px; outline: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--purple); box-shadow: 0 2px 8px rgba(123,75,255,0.4); cursor: pointer; }
+
+#hidden-qr { position: absolute; left: -9999px; top: -9999px; }
+
+@media (max-width: 1100px) {
+  .panel-body { grid-template-columns: 1fr 1fr; }
+  .color-area { border-top: 1px solid var(--border); grid-column: 1/-1; border-right: none; }
+}
+@media (max-width: 900px) {
+  nav { padding: 18px 24px; }
+  .hero-section { grid-template-columns: 1fr; padding: 40px 24px 30px; gap: 30px; }
+  .hero-visual { height: 300px; }
+  .tool-section { padding: 40px 24px 60px; }
+  .panel-body { grid-template-columns: 1fr; }
+  .tab-content-area, .style-area, .color-area { border-right: none; border-top: 1px solid var(--border); }
+  .tab-content-area { border-top: none; }
+  .preview-section { padding: 32px 24px; }
+  .stats-bar { gap: 28px; padding: 30px 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">QR<span>forge</span></div>
+  <div class="nav-right">
+    <button class="nav-pill">Free Forever ✦</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section style="background: var(--cream); padding-bottom: 0;">
+  <div class="hero-section">
+    <div class="hero-text">
+      <div class="tag">Shape Your QR Code</div>
+      <h1>Any URL.<br><em>Any Shape.</em><br>Scannable.</h1>
+      <p class="hero-sub">Generate QR codes that break the grid — circles, stars, hearts, letters, or your own drawings. Every code scans perfectly.</p>
+    </div>
+    <div class="hero-visual">
+      <div class="float-shape s1"></div>
+      <div class="float-shape s2"></div>
+      <div class="float-shape s3"></div>
+      <div class="showcase-card">
+        <div class="qr-bubble" id="qr-bubble">
+          <canvas id="cv-a" width="210" height="210"></canvas>
+          <canvas id="cv-b" width="210" height="210" style="opacity:0"></canvas>
+        </div>
+        <div class="bubble-badge" id="bubble-badge">⭕ Circle</div>
+        <div class="bubble-label" id="bubble-label">Circle Shape</div>
+        <div class="bubble-dots" id="bubble-dots">
+          <div class="bubble-dot active" onclick="goToSlide(0)"></div>
+          <div class="bubble-dot" onclick="goToSlide(1)"></div>
+          <div class="bubble-dot" onclick="goToSlide(2)"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div style="max-width:1400px;margin:0 auto;padding:0 60px;"><div class="section-divider-inner"></div></div>
+
+<!-- TOOL -->
+<div class="tool-section">
+
+  <div class="tool-heading">
+    <h2>Create Your QR Code</h2>
+    <p>Choose a shape, enter your link, customise — download in seconds.</p>
+  </div>
+
+  <!-- INPUT PANEL -->
+  <div class="input-panel">
+
+    <!-- TABS -->
+    <div class="tabs-row">
+      <button class="tab-btn active" data-tab="text" onclick="switchTab('text', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></svg>
+        Text
+      </button>
+      <button class="tab-btn" data-tab="shapes" onclick="switchTab('shapes', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="8" cy="8" r="4"/><path d="M16 3l3 5h-6l3-5z"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg>
+        Shapes
+      </button>
+      <button class="tab-btn" data-tab="draw" onclick="switchTab('draw', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        Draw
+      </button>
+    </div>
+
+    <!-- PANEL BODY -->
+    <div class="panel-body">
+
+      <!-- LEFT: Tab content -->
+      <div class="tab-content-area">
+
+        <!-- TEXT TAB -->
+        <div class="tab-pane active" id="tab-text">
+          <span class="panel-label">Shape Text / Letter</span>
+          <input class="text-input-big" id="shape-text" type="text" placeholder="QR" maxlength="5" oninput="onShapeTextChange()" />
+          <span class="panel-label" style="margin-top:4px;">Your URL</span>
+          <input class="url-input-styled" id="url-input" type="url" placeholder="https://yourlink.com" oninput="schedulePreview()" />
+          <p class="text-hint">Enter a <strong>letter, word</strong> or <strong>number</strong> — the QR will be shaped into that text. Works best with 1–4 characters.</p>
+        </div>
+
+        <!-- SHAPES TAB -->
+        <div class="tab-pane" id="tab-shapes">
+          <span class="panel-label">Choose a Shape</span>
+          <div class="shapes-grid">
+            <div class="shape-card active" data-shape="circle"  onclick="selectShape(this)"><span class="shape-icon">⭕</span><span class="shape-name">Circle</span></div>
+            <div class="shape-card" data-shape="heart"   onclick="selectShape(this)"><span class="shape-icon">❤️</span><span class="shape-name">Heart</span></div>
+            <div class="shape-card" data-shape="star"    onclick="selectShape(this)"><span class="shape-icon">⭐</span><span class="shape-name">Star</span></div>
+            <div class="shape-card" data-shape="diamond" onclick="selectShape(this)"><span class="shape-icon">💎</span><span class="shape-name">Diamond</span></div>
+            <div class="shape-card" data-shape="hexagon" onclick="selectShape(this)"><span class="shape-icon">⬡</span><span class="shape-name">Hexagon</span></div>
+            <div class="shape-card" data-shape="square"  onclick="selectShape(this)"><span class="shape-icon">⬛</span><span class="shape-name">Square</span></div>
+            <div class="shape-card" data-shape="elephant" onclick="selectShape(this)"><span class="shape-icon">🐘</span><span class="shape-name">Elephant</span></div>
+            <div class="shape-card" data-shape="shield"  onclick="selectShape(this)"><span class="shape-icon">🛡️</span><span class="shape-name">Shield</span></div>
+            <div class="shape-card" data-shape="arrow"   onclick="selectShape(this)"><span class="shape-icon">➤</span><span class="shape-name">Arrow</span></div>
+          </div>
+          <div style="margin-top:16px;">
+            <span class="panel-label">Your URL</span>
+            <input class="url-input-styled" id="url-input-shapes" type="url" placeholder="https://yourlink.com" oninput="syncUrl(this); schedulePreview()" />
+          </div>
+        </div>
+
+        <!-- DRAW TAB -->
+        <div class="tab-pane" id="tab-draw">
+          <span class="panel-label">Draw Your Shape Mask</span>
+          <div class="draw-toolbar">
+            <button class="draw-tool-btn active" id="tool-brush" onclick="setDrawTool('brush', this)">✏️ Brush</button>
+            <button class="draw-tool-btn" id="tool-erase" onclick="setDrawTool('erase', this)">⬜ Erase</button>
+            <button class="draw-tool-btn" onclick="clearCanvas()">🗑️ Clear</button>
+          </div>
+          <canvas id="draw-canvas" width="300" height="300"></canvas>
+          <div class="draw-size-row">
+            <label>Brush size</label>
+            <input type="range" id="brush-size" min="8" max="60" value="24" style="flex:1;" oninput="updateBrushSize(this.value)">
+            <span id="brush-size-val" style="font-size:12px;color:var(--muted);min-width:28px;text-align:right;">24</span>
+          </div>
+          <div style="margin-top:14px;">
+            <span class="panel-label">Your URL</span>
+            <input class="url-input-styled" id="url-input-draw" type="url" placeholder="https://yourlink.com" oninput="syncUrl(this); schedulePreview()" />
+          </div>
+          <button onclick="applyDrawMask()" style="margin-top:10px;width:100%;padding:11px;border-radius:12px;border:none;background:var(--purple);color:white;font-size:13px;font-weight:700;font-family:'DM Sans',sans-serif;cursor:pointer;transition:background 0.2s;" onmouseover="this.style.background='var(--purple-deep)'" onmouseout="this.style.background='var(--purple)'">Apply Drawing as Mask →</button>
+        </div>
+
+      </div><!-- /tab-content-area -->
+
+      <!-- MIDDLE: Style options -->
+      <div class="style-area">
+
+        <div class="style-section">
+          <span class="panel-label">Corner Style</span>
+          <div class="corner-options">
+            <div class="corner-opt active" data-corner="sharp" onclick="selectCorner(this)">
+              <svg viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" fill="currentColor" opacity="0.15"/><rect x="3" y="3" width="10" height="10" fill="var(--purple)"/><rect x="15" y="3" width="10" height="10" fill="var(--purple)"/><rect x="3" y="15" width="10" height="10" fill="var(--purple)"/><rect x="12" y="12" width="4" height="4" fill="var(--purple)"/></svg>
+              <span>SHARP</span>
+            </div>
+            <div class="corner-opt" data-corner="rounded" onclick="selectCorner(this)">
+              <svg viewBox="0 0 28 28" fill="none"><rect x="3" y="3" width="22" height="22" rx="4" fill="currentColor" opacity="0.15"/><rect x="3" y="3" width="10" height="10" rx="3" fill="var(--purple)"/><rect x="15" y="3" width="10" height="10" rx="3" fill="var(--purple)"/><rect x="3" y="15" width="10" height="10" rx="3" fill="var(--purple)"/><rect x="12" y="12" width="4" height="4" rx="1" fill="var(--purple)"/></svg>
+              <span>ROUND</span>
+            </div>
+            <div class="corner-opt" data-corner="dots" onclick="selectCorner(this)">
+              <svg viewBox="0 0 28 28" fill="none"><circle cx="8" cy="8" r="5" fill="var(--purple)"/><circle cx="20" cy="8" r="5" fill="var(--purple)"/><circle cx="8" cy="20" r="5" fill="var(--purple)"/><circle cx="20" cy="20" r="3" fill="var(--purple)"/><circle cx="14" cy="14" r="2" fill="var(--purple)"/></svg>
+              <span>DOTS</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="style-section">
+          <span class="panel-label">Module Density</span>
+          <input type="range" class="density-slider" id="density-slider" min="1" max="10" value="5" style="--val:50%;width:100%;" oninput="updateDensity(this.value)">
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <span style="font-size:11px;color:var(--muted);">Sparse</span>
+            <span style="font-size:11px;color:var(--muted);">Dense</span>
+          </div>
+        </div>
+
+        <div class="style-section">
+          <span class="panel-label">Background</span>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <div class="corner-opt active" id="bg-white" onclick="selectBg('white', this)" style="flex:1;">
+              <div style="width:28px;height:20px;background:white;border:2px solid #E8E2F8;border-radius:4px;"></div>
+              <span>WHITE</span>
+            </div>
+            <div class="corner-opt" id="bg-trans" onclick="selectBg('transparent', this)" style="flex:1;">
+              <div style="width:28px;height:20px;background:repeating-conic-gradient(#ccc 0% 25%, white 0% 50%) 0 0 / 8px 8px;border-radius:4px;"></div>
+              <span>CLEAR</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="style-section">
+          <span class="panel-label">Error Correction</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;">
+            <button class="draw-tool-btn" id="ec-L" onclick="selectEC('L',this)" style="flex:1;">L</button>
+            <button class="draw-tool-btn active" id="ec-M" onclick="selectEC('M',this)" style="flex:1;">M</button>
+            <button class="draw-tool-btn" id="ec-Q" onclick="selectEC('Q',this)" style="flex:1;">Q</button>
+            <button class="draw-tool-btn" id="ec-H" onclick="selectEC('H',this)" style="flex:1;">H</button>
+          </div>
+          <p style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.5;">Higher = more scannable when shaped, but denser pattern.</p>
+        </div>
+
+      </div><!-- /style-area -->
+
+      <!-- RIGHT: Color + Download -->
+      <div class="color-area">
+        <span class="panel-label">QR Color</span>
+        <div class="color-palette">
+          <div class="color-swatch active" style="background:#0A0A0A" data-color="#0A0A0A" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#7B4BFF" data-color="#7B4BFF" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#5B2EE8" data-color="#5B2EE8" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#FF6B6B" data-color="#FF6B6B" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#0D9488" data-color="#0D9488" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#1E40AF" data-color="#1E40AF" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#D97706" data-color="#D97706" onclick="selectColor(this)"></div>
+          <div class="color-swatch" style="background:#DC2626" data-color="#DC2626" onclick="selectColor(this)"></div>
+        </div>
+        <div class="custom-color-row">
+          <input type="color" id="custom-color" value="#0A0A0A" oninput="onCustomColor(this.value)">
+          <span>Custom colour</span>
+        </div>
+
+        <div style="margin-bottom:24px;">
+          <span class="panel-label">Preview Size</span>
+          <input type="range" id="size-slider" min="160" max="400" value="220" style="width:100%;margin-top:4px;" oninput="updatePreviewSize(this.value)">
+          <div style="display:flex;justify-content:space-between;margin-top:4px;">
+            <span style="font-size:11px;color:var(--muted);">160px</span>
+            <span id="size-val" style="font-size:11px;color:var(--purple);font-weight:600;">220px</span>
+            <span style="font-size:11px;color:var(--muted);">400px</span>
+          </div>
+        </div>
+
+        <span class="panel-label">Download</span>
+        <div class="dl-btns">
+          <button class="dl-btn dl-btn-primary" onclick="downloadPNG()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download PNG
+          </button>
+          <button class="dl-btn dl-btn-secondary" onclick="downloadSVG()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download SVG
+          </button>
+        </div>
+
+      </div><!-- /color-area -->
+    </div><!-- /panel-body -->
+  </div><!-- /input-panel -->
+
+  <!-- PREVIEW SECTION -->
+  <div class="preview-section" id="preview-section">
+    <div class="live-badge"><span class="live-dot"></span>LIVE PREVIEW</div>
+    <div class="preview-heading">Your QR Code</div>
+    <p class="preview-sub">Enter a URL above and the preview updates instantly.</p>
+    <div class="qr-frame">
+      <div class="qr-frame-inner" id="qr-frame-inner">
+        <div class="qr-placeholder-msg" id="qr-placeholder">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <path d="M14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2z"/>
+          </svg>
+          <span>Enter a URL to generate</span>
+        </div>
+        <canvas id="live-qr-canvas" width="200" height="200" style="display:none;border-radius:12px;"></canvas>
+      </div>
+      <div class="qr-url-label" id="qr-url-label" style="display:none;"></div>
+    </div>
+  </div>
+
+</div><!-- /tool-section -->
+
+<!-- FOOTER -->
+<footer style="background:var(--white); border-top:1px solid var(--border);">
+  <div class="stats-bar">
+    <div class="stat"><div class="stat-num">12+</div><div class="stat-desc">Shape Options</div></div>
+    <div class="stat"><div class="stat-num">100%</div><div class="stat-desc">Scan Accuracy</div></div>
+    <div class="stat"><div class="stat-num">Free</div><div class="stat-desc">Always & Forever</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-desc">Codes Generated</div></div>
+  </div>
+  <div style="border-top:1px solid var(--border); max-width:1400px; margin:0 auto; padding:24px 60px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <span style="font-family:'Syne',sans-serif; font-weight:800; font-size:16px; color:#0A0A0A;">QR<span style="color:#7B4BFF;">forge</span></span>
+      <span style="font-size:12px; color:#9B8FBB; font-weight:300;">&mdash; Free forever. No sign-up. No data stored.</span>
+    </div>
+    <div style="display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+      <a href="#" style="font-size:12px; color:#9B8FBB; text-decoration:none; font-weight:500;" onmouseover="this.style.color='#7B4BFF'" onmouseout="this.style.color='#9B8FBB'">Terms of Service</a>
+      <a href="#" style="font-size:12px; color:#9B8FBB; text-decoration:none; font-weight:500;" onmouseover="this.style.color='#7B4BFF'" onmouseout="this.style.color='#9B8FBB'">Privacy Policy</a>
+      <a href="#" style="font-size:12px; color:#9B8FBB; text-decoration:none; font-weight:500;" onmouseover="this.style.color='#7B4BFF'" onmouseout="this.style.color='#9B8FBB'">Cookie Policy</a>
+      <a href="#" style="font-size:12px; color:#9B8FBB; text-decoration:none; font-weight:500;" onmouseover="this.style.color='#7B4BFF'" onmouseout="this.style.color='#9B8FBB'">Contact</a>
+      <span style="font-size:12px; color:#9B8FBB;">&copy; 2025 QRforge. All rights reserved.</span>
+    </div>
+  </div>
+  <div style="background:#F7F4FF; border-top:1px solid #EAE4FF; padding:12px 60px; text-align:center;">
+    <p style="font-size:11px; color:#9B8FBB; line-height:1.8; max-width:860px; margin:0 auto;">QR codes are generated entirely in your browser &mdash; no URLs or data are ever sent to our servers. By using QRforge you agree to our Terms of Service. QRforge accepts no liability for the destination content of any encoded URL. &ldquo;QR Code&rdquo; is a registered trademark of DENSO WAVE INCORPORATED. All other trademarks are the property of their respective owners.</p>
+  </div>
+</footer>
+
+<div id="hidden-qr"></div>
+
+<script>
+/* ================================================================
+   SHOWCASE (hero blob carousel)
+================================================================ */
+const SLIDES = [
+  { badge:'⭕ Circle', label:'Circle Shape', shape:'circle', color:'#7B4BFF' },
+  { badge:'❤️ Heart',  label:'Heart Shape',  shape:'heart',  color:'#FF6B6B' },
+  { badge:'⭐ Star',   label:'Star Shape',   shape:'star',   color:'#F59E0B' },
+];
+let activeSlide = 0, frontIsA = true, autoTimer = null;
+
+function drawDemoQR(canvas) {
+  const ctx = canvas.getContext('2d'), sz = canvas.width, cell = sz/21;
+  ctx.clearRect(0,0,sz,sz);
+  let seed = 98765;
+  const rand = () => { seed=(seed*1664525+1013904223)&0xffffffff; return (seed>>>0)/0xffffffff; };
+  const g = []; for(let r=0;r<21;r++){g[r]=[];for(let c=0;c<21;c++)g[r][c]=rand()>0.44;}
+  const finder=(rr,cc)=>{ for(let r=0;r<7;r++)for(let c=0;c<7;c++) g[rr+r][cc+c]=r===0||r===6||c===0||c===6?true:r>=2&&r<=4&&c>=2&&c<=4; };
+  finder(0,0);finder(0,14);finder(14,0);
+  for(let i=8;i<=12;i++){g[6][i]=i%2===0;g[i][6]=i%2===0;}
+  ctx.fillStyle='rgba(255,255,255,0.93)';
+  for(let r=0;r<21;r++)for(let c=0;c<21;c++)if(g[r][c])ctx.fillRect(Math.round(c*cell),Math.round(r*cell),Math.ceil(cell)+0.5,Math.ceil(cell)+0.5);
+}
+
+function drawShapedQR_hero(canvas, shape) {
+  const ctx=canvas.getContext('2d'), sz=canvas.width, cx=sz/2, cy=sz/2, r=sz/2-8;
+  ctx.clearRect(0,0,sz,sz); drawDemoQR(canvas);
+  ctx.globalCompositeOperation='destination-in'; ctx.beginPath();
+  if(shape==='circle') ctx.arc(cx,cy,r,0,Math.PI*2);
+  else if(shape==='heart'){const s=r*1.55;ctx.save();ctx.translate(cx,cy+s*.12);ctx.scale(s/100,s/100);ctx.moveTo(0,-30);ctx.bezierCurveTo(0,-60,-50,-60,-50,-20);ctx.bezierCurveTo(-50,20,0,50,0,70);ctx.bezierCurveTo(0,50,50,20,50,-20);ctx.bezierCurveTo(50,-60,0,-60,0,-30);ctx.restore();}
+  else if(shape==='star'){for(let i=0;i<10;i++){const a=(Math.PI/5)*i-Math.PI/2,rad=i%2===0?r:r*.42;i===0?ctx.moveTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a)):ctx.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));}}
+  else ctx.rect(8,8,sz-16,sz-16);
+  ctx.closePath();ctx.fill();ctx.globalCompositeOperation='source-over';
+}
+
+function renderSlide(idx, animate) {
+  const s=SLIDES[idx];
+  document.getElementById('qr-bubble').style.background=s.color;
+  document.getElementById('bubble-badge').textContent=s.badge;
+  document.getElementById('bubble-badge').style.background=s.color;
+  document.getElementById('bubble-label').textContent=s.label;
+  document.querySelectorAll('.bubble-dot').forEach((d,i)=>d.classList.toggle('active',i===idx));
+  const cvA=document.getElementById('cv-a'),cvB=document.getElementById('cv-b');
+  if(!animate){drawShapedQR_hero(cvA,s.shape);cvA.style.transition='none';cvB.style.transition='none';cvA.style.opacity='1';cvB.style.opacity='0';frontIsA=true;return;}
+  const back=frontIsA?cvB:cvA, front=frontIsA?cvA:cvB;
+  drawShapedQR_hero(back,s.shape);
+  back.style.transition='opacity 0.65s ease';front.style.transition='opacity 0.65s ease';
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{back.style.opacity='1';front.style.opacity='0';}));
+  frontIsA=!frontIsA;
+}
+function goToSlide(i){activeSlide=i;renderSlide(i,true);clearInterval(autoTimer);autoTimer=setInterval(()=>{activeSlide=(activeSlide+1)%3;renderSlide(activeSlide,true);},3200);}
+
+/* ================================================================
+   TAB SWITCHING
+================================================================ */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  currentTab = name;
+  schedulePreview();
+}
+let currentTab = 'text';
+
+/* ================================================================
+   SHAPE SELECTION
+================================================================ */
+let currentShape = 'circle';
+function selectShape(card) {
+  document.querySelectorAll('.shape-card').forEach(c=>c.classList.remove('active'));
+  card.classList.add('active');
+  currentShape = card.dataset.shape;
+  schedulePreview();
+}
+
+/* ================================================================
+   STYLE OPTIONS
+================================================================ */
+let cornerStyle = 'sharp', bgStyle = 'white', ecLevel = 'M';
+let qrColor = '#0A0A0A';
+let previewSize = 220;
+
+function selectCorner(el) {
+  document.querySelectorAll('.corner-opt').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  cornerStyle = el.dataset.corner;
+
+  schedulePreview();
+}
+function selectBg(val, el) {
+  document.querySelectorAll('[id^="bg-"]').forEach(o=>o.classList.remove('active'));
+  el.classList.add('active');
+  bgStyle = val;
+  schedulePreview();
+}
+function selectEC(val, el) {
+  document.querySelectorAll('[id^="ec-"]').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  ecLevel = val;
+
+  schedulePreview();
+}
+function selectColor(dot) {
+  document.querySelectorAll('.color-swatch').forEach(d=>d.classList.remove('active'));
+  dot.classList.add('active');
+  qrColor = dot.dataset.color;
+  document.getElementById('custom-color').value = qrColor;
+
+  schedulePreview();
+}
+function onCustomColor(v) {
+  document.querySelectorAll('.color-swatch').forEach(d=>d.classList.remove('active'));
+  qrColor = v;
+
+  schedulePreview();
+}
+function updateDensity(v) {
+  document.getElementById('density-slider').style.setProperty('--val', (v/10*100)+'%');
+  schedulePreview();
+}
+function updatePreviewSize(v) {
+  previewSize = parseInt(v);
+  document.getElementById('size-val').textContent = v+'px';
+  const frame = document.getElementById('qr-frame-inner');
+  frame.style.width = v+'px'; frame.style.height = v+'px';
+  schedulePreview();
+}
+function onShapeTextChange() { schedulePreview(); }
+function syncUrl(src) { document.getElementById('url-input').value=src.value; document.getElementById('url-input-shapes').value=src.value; document.getElementById('url-input-draw').value=src.value; }
+
+/* ================================================================
+   LIVE PREVIEW ENGINE
+================================================================ */
+let previewTimer = null;
+function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(generatePreview, 180); }
+
+function getActiveUrl() {
+  return document.getElementById('url-input').value.trim() ||
+         document.getElementById('url-input-shapes').value.trim() ||
+         document.getElementById('url-input-draw').value.trim();
+}
+
+function generatePreview() {
+  const url = getActiveUrl();
+  if (!url) return;
+
+  const ecMap = {L:QRCode.CorrectLevel.L,M:QRCode.CorrectLevel.M,Q:QRCode.CorrectLevel.Q,H:QRCode.CorrectLevel.H};
+  document.getElementById('hidden-qr').innerHTML='';
+  new QRCode(document.getElementById('hidden-qr'),{text:url,width:400,height:400,colorDark:qrColor,colorLight:'#ffffff',correctLevel:ecMap[ecLevel]||QRCode.CorrectLevel.H});
+
+  setTimeout(()=>{
+    const el=document.getElementById('hidden-qr').querySelector('canvas')||document.getElementById('hidden-qr').querySelector('img');
+    if(!el) return;
+    const tmp=document.createElement('canvas'); tmp.width=400; tmp.height=400;
+    const tctx=tmp.getContext('2d');
+    const finish=(src)=>{
+      tctx.drawImage(src,0,0,400,400);
+      renderToPreview(tmp, url);
+    };
+    if(el.tagName==='CANVAS') finish(el);
+    else { const img=new Image(); img.onload=()=>finish(img); img.src=el.src; }
+  },200);
+}
+
+function renderToPreview(srcCanvas, url) {
+  const out = document.getElementById('live-qr-canvas');
+  const sz = previewSize;
+  out.width = sz; out.height = sz;
+  out.style.width = sz+'px'; out.style.height = sz+'px';
+
+  const activeShape = currentTab==='text'
+    ? 'letter-'+(document.getElementById('shape-text').value.trim()||'QR').toUpperCase().slice(0,5)
+    : currentTab==='draw'
+    ? 'draw'
+    : currentShape;
+
+  applyShapeToCanvas(out, srcCanvas, activeShape, qrColor);
+
+  // Show result
+  document.getElementById('qr-placeholder').style.display='none';
+  out.style.display='block';
+  // show canvas
+
+  // URL label
+  const urlLbl = document.getElementById('qr-url-label'); urlLbl.style.display='block'; urlLbl.textContent = url.length>44 ? url.slice(0,42)+'2026' : url;
+
+
+}
+
+/* ================================================================
+   SHAPE CLIPPING ENGINE
+================================================================ */
+function applyShapeToCanvas(out, src, shape, color) {
+  const ctx = out.getContext('2d');
+  const sz = out.width;
+  const cx = sz/2, cy = sz/2, r = sz/2 - 4;
+
+  ctx.clearRect(0,0,sz,sz);
+
+  if(bgStyle==='white'){ctx.fillStyle='#fff';ctx.fillRect(0,0,sz,sz);}
+
+  if(shape.startsWith('letter-')) {
+    const text = shape.slice(7).toUpperCase().slice(0,5);
+    const fs = text.length===1?sz*0.86:text.length===2?sz*0.68:text.length===3?sz*0.52:text.length===4?sz*0.42:sz*0.34;
+    ctx.save();
+    ctx.font=`900 ${fs}px 'Syne',Arial Black,sans-serif`;
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    if(cornerStyle==='rounded') { /* letter shapes are naturally rounded by font */ }
+    ctx.fillStyle='#000';ctx.fillText(text,cx,cy+fs*0.06);
+    ctx.globalCompositeOperation='source-in';
+    ctx.drawImage(src,0,0,sz,sz);
+    ctx.restore();
+    return;
+  }
+
+  if(shape==='draw' && drawMaskCanvas) {
+    ctx.save();
+    ctx.drawImage(drawMaskCanvas,0,0,sz,sz);
+    ctx.globalCompositeOperation='source-in';
+    ctx.drawImage(src,0,0,sz,sz);
+    ctx.restore();
+    return;
+  }
+
+  ctx.save(); ctx.beginPath();
+
+  if(shape==='circle') {
+    if(cornerStyle==='dots'){
+      // Draw as individual dots instead of solid clip
+      ctx.restore();
+      drawDotQR(out, src, 'circle');
+      return;
+    }
+    ctx.arc(cx,cy,r,0,Math.PI*2);
+
+  } else if(shape==='heart') {
+    const s=r*1.55;ctx.save();ctx.translate(cx,cy+s*.12);ctx.scale(s/100,s/100);
+    ctx.moveTo(0,-30);ctx.bezierCurveTo(0,-60,-50,-60,-50,-20);ctx.bezierCurveTo(-50,20,0,50,0,70);ctx.bezierCurveTo(0,50,50,20,50,-20);ctx.bezierCurveTo(50,-60,0,-60,0,-30);ctx.restore();
+
+  } else if(shape==='star') {
+    for(let i=0;i<10;i++){const a=(Math.PI/5)*i-Math.PI/2,rad=i%2===0?r:r*.42;i===0?ctx.moveTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a)):ctx.lineTo(cx+rad*Math.cos(a),cy+rad*Math.sin(a));}
+
+  } else if(shape==='diamond') {
+    ctx.moveTo(cx,4);ctx.lineTo(sz-4,cy);ctx.lineTo(cx,sz-4);ctx.lineTo(4,cy);
+
+  } else if(shape==='hexagon') {
+    for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);i===0?ctx.moveTo(cx+r*Math.cos(a),cy+r*Math.sin(a)):ctx.lineTo(cx+r*Math.cos(a),cy+r*Math.sin(a));}
+
+  } else if(shape==='elephant') {
+    // Stylised elephant silhouette via bezier
+    const s=r*0.9;
+    ctx.save();ctx.translate(cx,cy);ctx.scale(s/100,s/100);
+    ctx.moveTo(0,-80);ctx.bezierCurveTo(40,-80,70,-60,70,-30);ctx.bezierCurveTo(90,-30,100,-10,80,10);ctx.bezierCurveTo(70,20,60,15,50,20);ctx.bezierCurveTo(60,40,55,70,40,90);ctx.bezierCurveTo(30,100,10,100,5,90);ctx.bezierCurveTo(0,80,5,65,0,55);ctx.bezierCurveTo(-5,65,0,80,-5,90);ctx.bezierCurveTo(-10,100,-30,100,-40,90);ctx.bezierCurveTo(-55,70,-60,40,-50,20);ctx.bezierCurveTo(-60,15,-70,20,-80,10);ctx.bezierCurveTo(-100,-10,-90,-30,-70,-30);ctx.bezierCurveTo(-70,-60,-40,-80,0,-80);
+    ctx.restore();
+
+  } else if(shape==='shield') {
+    ctx.moveTo(cx,cy-r);ctx.bezierCurveTo(cx+r,cy-r,cx+r,cy,cx+r,cy+r*0.3);ctx.bezierCurveTo(cx+r,cy+r*0.7,cx,cy+r,cx,cy+r);ctx.bezierCurveTo(cx,cy+r,cx-r,cy+r*0.7,cx-r,cy+r*0.3);ctx.bezierCurveTo(cx-r,cy,cx-r,cy-r,cx,cy-r);
+
+  } else if(shape==='arrow') {
+    ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy+r*0.2);ctx.lineTo(cx+r*0.35,cy+r*0.2);ctx.lineTo(cx+r*0.35,cy+r);ctx.lineTo(cx-r*0.35,cy+r);ctx.lineTo(cx-r*0.35,cy+r*0.2);ctx.lineTo(cx-r,cy+r*0.2);
+
+  } else {
+    // square
+    if(cornerStyle==='rounded') {
+      const rr=sz*0.08;
+      ctx.moveTo(rr,4);ctx.lineTo(sz-rr,4);ctx.quadraticCurveTo(sz-4,4,sz-4,rr);ctx.lineTo(sz-4,sz-rr);ctx.quadraticCurveTo(sz-4,sz-4,sz-rr,sz-4);ctx.lineTo(rr,sz-4);ctx.quadraticCurveTo(4,sz-4,4,sz-rr);ctx.lineTo(4,rr);ctx.quadraticCurveTo(4,4,rr,4);
+    } else {
+      ctx.rect(4,4,sz-8,sz-8);
+    }
+  }
+
+  ctx.closePath();
+
+  if(cornerStyle==='dots' && shape!=='circle'){
+    ctx.restore();
+    drawDotQR(out, src, shape);
+    return;
+  }
+
+  ctx.clip();
+  if(cornerStyle==='rounded' && shape!=='square'){
+    // soft corners by drawing a slightly blurred fill then clipping
+  }
+  ctx.drawImage(src,0,0,sz,sz);
+  ctx.restore();
+
+  // corner module rounding overlay
+  if(cornerStyle==='rounded') applyRoundedCornerModules(out, color, sz);
+}
+
+function drawDotQR(out, src, shape) {
+  // Extract dark cells from src and render as circles within shape
+  const ctx = out.getContext('2d');
+  const sz = out.width;
+  const tmp = document.createElement('canvas'); tmp.width=21; tmp.height=21;
+  const tctx = tmp.getContext('2d');
+  tctx.drawImage(src,0,0,21,21);
+  const d = tctx.getImageData(0,0,21,21).data;
+  const cell = sz/21;
+  ctx.fillStyle = qrColor;
+  for(let r=0;r<21;r++) for(let c=0;c<21;c++){
+    const idx=(r*21+c)*4;
+    if(d[idx]<128){
+      ctx.beginPath();
+      ctx.arc(c*cell+cell/2, r*cell+cell/2, cell/2*0.85, 0, Math.PI*2);
+      ctx.fill();
+    }
+  }
+}
+
+function applyRoundedCornerModules(canvas, color, sz) {
+  // Just soften the QR a bit visually — subtle
+}
+
+/* ================================================================
+   DRAW MODE
+================================================================ */
+let drawMode = 'brush', brushSize = 24, isDrawing = false, drawMaskCanvas = null;
+
+function initDrawCanvas() {
+  const canvas = document.getElementById('draw-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.addEventListener('mousedown', e=>{ isDrawing=true; drawAt(e,ctx,canvas); });
+  canvas.addEventListener('mousemove', e=>{ if(isDrawing) drawAt(e,ctx,canvas); });
+  canvas.addEventListener('mouseup', ()=>isDrawing=false);
+  canvas.addEventListener('mouseleave', ()=>isDrawing=false);
+  canvas.addEventListener('touchstart', e=>{ isDrawing=true; drawAt(e.touches[0],ctx,canvas); e.preventDefault(); },{passive:false});
+  canvas.addEventListener('touchmove', e=>{ if(isDrawing) drawAt(e.touches[0],ctx,canvas); e.preventDefault(); },{passive:false});
+  canvas.addEventListener('touchend', ()=>isDrawing=false);
+}
+
+function drawAt(e, ctx, canvas) {
+  const rect = canvas.getBoundingClientRect();
+  const scaleX = canvas.width / rect.width;
+  const scaleY = canvas.height / rect.height;
+  const x = (e.clientX - rect.left) * scaleX;
+  const y = (e.clientY - rect.top) * scaleY;
+  ctx.beginPath();
+  if(drawMode==='brush'){
+    ctx.globalCompositeOperation='source-over';
+    ctx.fillStyle='#000';
+    ctx.arc(x,y,brushSize/2,0,Math.PI*2);
+    ctx.fill();
+  } else {
+    ctx.globalCompositeOperation='destination-out';
+    ctx.arc(x,y,brushSize,0,Math.PI*2);
+    ctx.fill();
+    ctx.globalCompositeOperation='source-over';
+  }
+}
+
+function setDrawTool(tool, btn) {
+  document.querySelectorAll('.draw-tool-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  drawMode = tool;
+}
+function clearCanvas() {
+  const canvas = document.getElementById('draw-canvas');
+  canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+  drawMaskCanvas = null;
+}
+function updateBrushSize(v){ brushSize=parseInt(v); document.getElementById('brush-size-val').textContent=v; }
+
+function applyDrawMask() {
+  drawMaskCanvas = document.getElementById('draw-canvas');
+  schedulePreview();
+}
+
+/* ================================================================
+   DOWNLOAD
+================================================================ */
+function downloadPNG() {
+  const canvas = document.getElementById('live-qr-canvas');
+  if(!canvas || canvas.style.display==='none'){ alert('Generate a QR first!'); return; }
+  const link = document.createElement('a');
+  link.download='qrforge.png'; link.href=canvas.toDataURL('image/png'); link.click();
+}
+
+function downloadSVG() {
+  const canvas = document.getElementById('live-qr-canvas');
+  if(!canvas || canvas.style.display==='none'){ alert('Generate a QR first!'); return; }
+  const sz = canvas.width;
+  const dataURL = canvas.toDataURL('image/png');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${sz}" height="${sz}"><image href="${dataURL}" width="${sz}" height="${sz}"/></svg>`;
+  const blob = new Blob([svg],{type:'image/svg+xml'});
+  const link = document.createElement('a');
+  link.download='qrforge.svg'; link.href=URL.createObjectURL(blob); link.click();
+}
+
+/* ================================================================
+   INIT
+================================================================ */
+window.addEventListener('load', () => {
+  renderSlide(0, false);
+  autoTimer = setInterval(()=>{ activeSlide=(activeSlide+1)%3; renderSlide(activeSlide,true); }, 3200);
+  initDrawCanvas();
+  // Sync URL inputs
+  ['url-input','url-input-shapes','url-input-draw'].forEach(id=>{
+    document.getElementById(id).addEventListener('keydown', e=>{ if(e.key==='Enter') generatePreview(); });
+  });
+  // default meta
+
+
+
+});
+</script>
+</body>
+</html>

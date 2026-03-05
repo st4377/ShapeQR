@@ -30,7 +30,7 @@ const COLOR_PRESETS: [string, string][] = [
   ['#00ff88', '#001a0d'],
 ]
 
-const QR_SIZE = 600
+const QR_SIZE = 800 // was 600 — more pixels = more reliable masking
 
 type ShapeMode = 'text' | 'preset' | 'image'
 
@@ -98,6 +98,12 @@ export default function QRGenerator() {
 
       // 4. Apply mask to QR
       const maskedData = applyMaskToQR(qrCanvas, maskData, bgColor, QR_SIZE)
+        // Coverage check
+        const visiblePixels = maskData.data.filter((v, i) => i % 4 === 0 && v > 128).length
+        const totalPixels = QR_SIZE * QR_SIZE
+        const coverage = visiblePixels / totalPixels
+        // ✅ Less than 35% coverage = likely won't scan
+        setScanStatus(coverage < 0.35 ? 'warning' : 'success')
 
       // 5. Render to preview canvas
       const preview = previewCanvasRef.current!

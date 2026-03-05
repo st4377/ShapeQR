@@ -55,19 +55,19 @@ async function drawTextMask(ctx: CanvasRenderingContext2D, text: string, font: s
   const upper = text.toUpperCase().trim()
   const charCount = upper.length
 
-  // Dynamic font size based on character count
-  let fontSize = Math.floor(size / (charCount > 6 ? charCount * 0.68 : charCount > 3 ? charCount * 0.58 : charCount * 0.48))
-  fontSize = Math.min(fontSize, Math.floor(size * 0.78))
-  fontSize = Math.max(fontSize, 20)
+  // ✅ More aggressive sizing — needs to cover at least 50% of QR area
+  let fontSize = Math.floor(size / Math.max(charCount * 0.52, 1))
+  fontSize = Math.min(fontSize, Math.floor(size * 0.88))
+  fontSize = Math.max(fontSize, 60)
 
   ctx.font = `900 ${fontSize}px "${font}", Impact, sans-serif`
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
-  // Multi-layer render for thick, solid fill (avoids thin strokes)
-  const offsets = [-3, -2, -1, 0, 1, 2, 3]
-  for (const dx of offsets) {
-    for (const dy of offsets) {
+  // ✅ Wider spread for thicker fill
+  const spread = 5
+  for (let dx = -spread; dx <= spread; dx++) {
+    for (let dy = -spread; dy <= spread; dy++) {
       ctx.fillText(upper, size / 2 + dx, size / 2 + dy)
     }
   }
@@ -204,31 +204,55 @@ export function applyMaskToQR(
   const qrData = ctx.getImageData(0, 0, size, size)
   const output = ctx.createImageData(size, size)
 
-  // Finder pattern zones (~14.5% from each edge)
-  const fp = Math.floor(size * 0.145)
-
-  // Parse bg color
   const bgR = parseInt(bgColor.slice(1, 3), 16)
   const bgG = parseInt(bgColor.slice(3, 5), 16)
   const bgB = parseInt(bgColor.slice(5, 7), 16)
 
+  // QR has 33 modules for version 3 (our target). At 600px = ~18px per module
+  const moduleSize = size / 33
+  
+  // ✅ FIX: Protect ALL critical zones, not just corner squares
+  function isCriticalZone(x: number, y: number): boolean {
+    const col = Math.floor(x / moduleSize)
+    const row = Math.floor(y / moduleSize)
+    const maxCol = 32
+
+    // Finder patterns + separators (7+1 = 8 modules from each corner)
+    const fpSize = 8
+    const inFinderTL = col < fpSize && row < fpSize
+    const inFinderTR = col > maxCol - fpSize && row < fpSize
+    const inFinderBL = col < fpSize && row > maxCol - fpSize
+
+    // ✅ Timing patterns (row 6 and col 6 — the dotted lines between finders)
+    const inTimingRow = row === 6
+    const inTimingCol = col === 6
+
+    // ✅ Format info strips (2 modules wide around each finder)
+    const inFormatTL = (col < 9 && row < 9)
+    const inFormatTR = (col > maxCol - 9 && row < 9)
+    const inFormatBL = (col < 9 && row > maxCol - 9)
+
+    // ✅ Dark module (always black, required)
+    const isDarkModule = col === 8 && row === maxCol - 7
+
+    return inFinderTL || inFinderTR || inFinderBL ||
+           inTimingRow || inTimingCol ||
+           inFormatTL || inFormatTR || inFormatBL ||
+           isDarkModule
+  }
+
   for (let i = 0; i < size * size; i++) {
     const x = i % size
     const y = Math.floor(i / size)
-    const maskVal = maskData.data[i * 4] // R channel: 255=show, 0=hide
+    const maskVal = maskData.data[i * 4]
 
-    // Never mask finder patterns (required for scanning)
-    const inFinderTL = x < fp && y < fp
-    const inFinderTR = x > size - fp && y < fp
-    const inFinderBL = x < fp && y > size - fp
-
-    if (maskVal > 128 || inFinderTL || inFinderTR || inFinderBL) {
-      output.data[i * 4] = qrData.data[i * 4]
+    if (maskVal > 128 || isCriticalZone(x, y)) {
+      output.data[i * 4]     = qrData.data[i * 4]
       output.data[i * 4 + 1] = qrData.data[i * 4 + 1]
       output.data[i * 4 + 2] = qrData.data[i * 4 + 2]
       output.data[i * 4 + 3] = 255
     } else {
-      output.data[i * 4] = bgR
+      output.data[i * 4]     = bgR
       output.data[i * 4 + 1] = bgG
       output.data[i * 4 + 2] = bgB
       output.data[i * 4 + 3] = 255
